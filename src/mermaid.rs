@@ -2477,8 +2477,10 @@ mod tests {
                     .map(|(x, _)| x)
                     .collect();
                 corners
-                    .chunks_exact(2)
-                    .map(|pair| (y, pair[0], pair[1]))
+                    .as_chunks::<2>()
+                    .0
+                    .iter()
+                    .map(|&[open, close]| (y, open, close))
                     .collect::<Vec<_>>()
             })
             .collect();
