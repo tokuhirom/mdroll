@@ -24,10 +24,13 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - id: tag
         run: echo "tag=${{ github.event.inputs.tag || github.ref_name }}" >> "$GITHUB_OUTPUT"
+      # A draft: with Immutable Releases nothing can be attached once the
+      # release is published, so the publish job below publishes it only after
+      # every target has uploaded its archive and checksum.
       - uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           tag_name: ${{ steps.tag.outputs.tag }}
-          draft: false
+          draft: true
           generate_release_notes: true
 
   upload:
@@ -72,3 +75,15 @@ jobs:
           checksum: sha256
           ref: refs/tags/${{ needs.create-release.outputs.tag }}
           token: ${{ secrets.GITHUB_TOKEN }}
+
+  publish:
+    # Runs only when every target succeeded, so a release missing a platform
+    # is never published; the draft stays for a rerun instead.
+    needs: [create-release, upload]
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.create-release.outputs.tag }}
+        run: gh release edit "$TAG" --draft=false
