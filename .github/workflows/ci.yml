@@ -28,12 +28,22 @@ jobs:
       - run: cargo clippy --all-targets --all-features -- -D warnings
 
   test:
-    name: Test on ${{ matrix.os }}
+    # Branch protection requires these checks by name, so the name leaves out
+    # the runner label and survives a change of runner.
+    name: Test on ${{ matrix.platform }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        include:
+          - platform: ubuntu
+            os: ubuntu-latest
+          # Intel: jobs for the Apple silicon runners have been cancelled for
+          # want of a runner to take them.
+          - platform: macos
+            os: macos-26-intel
+          - platform: windows
+            os: windows-latest
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
