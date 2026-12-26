@@ -38,25 +38,21 @@ has a test pinning GitHub's behaviour — if one fails, do not "fix" the test.
 
 ## Releases
 
-A release is a bump branch and nothing else: `Cargo.toml` and `Cargo.lock` to
-the new version, a `Release x.y.z` commit whose body says what changed and why
-that number rather than the next one along, and a PR labelled `documentation`
-listing the PRs it carries.
+[tagpr](https://github.com/Songmu/tagpr) does the mechanical part. After every
+push to `main`, `.github/workflows/tagpr.yml` opens or updates a `Release for
+vx.y.z` pull request that bumps `Cargo.toml` and `Cargo.lock` and lists the PRs
+it carries. Do not bump the version by hand.
 
-Then **finish it in one go** — do not stop at the open PR and hand back the
-mechanical remainder:
-
-```console
-$ gh pr checks <n> --watch
-$ gh pr merge <n> --merge          # not a squash: every tag points at a merge commit
-$ git checkout main && git pull --ff-only
-$ git tag vx.y.z <merge commit> && git push origin vx.y.z
-```
-
-Pushing the tag is the only thing that triggers
-`.github/workflows/release.yml`, which builds the five target archives and
-generates the notes. Until the tag is pushed there is no release, however
-merged the PR is.
+- **The number** is the next patch by default. Label the release PR
+  `tagpr:minor` or `tagpr:major` for a larger step, then run the tagpr workflow
+  (`gh workflow run tagpr.yml`): the label takes effect when tagpr next runs,
+  and the tag comes from `Cargo.toml`.
+- **Merging that PR is the release.** tagpr tags the merge commit, and
+  `.github/workflows/release.yml` builds the five target archives, generates the
+  notes, and publishes. Merge it with a merge commit, not a squash: every tag
+  points at one.
+- **If a build fails**, the release stays a draft. Rerun the failed jobs, or run
+  the Release workflow by hand with the tag.
 
 ## Before pushing
 

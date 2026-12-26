@@ -7,6 +7,8 @@
 changelog:
   exclude:
     authors: [dependabot, github-actions]
+    # The release pull request itself.
+    labels: [tagpr]
   categories:
     # What the viewer now shows that it did not, or shows differently.
     - title: Rendering

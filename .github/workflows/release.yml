@@ -1,6 +1,15 @@
 name: Release
 
+# tagpr.yml calls this after tagging a merged release pull request, because a
+# tag pushed with GITHUB_TOKEN triggers nothing. A tag pushed by hand still
+# does, and workflow_dispatch is there to retry a release that failed.
 on:
+  workflow_call:
+    inputs:
+      tag:
+        description: "Tag to build and publish"
+        required: true
+        type: string
   push:
     tags: ["v*"]
   workflow_dispatch:
@@ -23,7 +32,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - id: tag
-        run: echo "tag=${{ github.event.inputs.tag || github.ref_name }}" >> "$GITHUB_OUTPUT"
+        run: echo "tag=${{ inputs.tag || github.ref_name }}" >> "$GITHUB_OUTPUT"
       # A draft: with Immutable Releases nothing can be attached once the
       # release is published, so the publish job below publishes it only after
       # every target has uploaded its archive and checksum.
@@ -55,6 +64,8 @@ jobs:
             os: windows-latest
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: refs/tags/${{ needs.create-release.outputs.tag }}
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
           toolchain: stable
