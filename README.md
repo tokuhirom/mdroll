@@ -101,8 +101,8 @@ $ cargo build --release
 
 Prebuilt binaries are attached to each
 [release](https://github.com/tokuhirom/mdroll/releases): macOS on Apple
-silicon, Linux on x86-64 and arm64, and Windows on x86-64. `mise` picks the
-right one for your machine automatically. Intel Macs build from source.
+silicon and Intel, Linux on x86-64 and arm64, and Windows on x86-64. `mise`
+picks the right one for your machine automatically.
 
 ---
 

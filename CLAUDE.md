@@ -54,7 +54,7 @@ $ git tag vx.y.z <merge commit> && git push origin vx.y.z
 ```
 
 Pushing the tag is the only thing that triggers
-`.github/workflows/release.yml`, which builds the four target archives and
+`.github/workflows/release.yml`, which builds the five target archives and
 generates the notes. Until the tag is pushed there is no release, however
 merged the PR is.
 
