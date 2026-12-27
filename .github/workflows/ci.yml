@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # tagpr.yml starts CI on the release pull request this way.
+  workflow_dispatch:
 
 env:
   CARGO_TERM_COLOR: always

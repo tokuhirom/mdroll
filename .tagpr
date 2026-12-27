@@ -1,0 +1,19 @@
+# tagpr keeps a release pull request open for the unreleased changes on main,
+# and tags the merge commit when that pull request is merged.
+# https://github.com/Songmu/tagpr
+[tagpr]
+	releaseBranch = main
+	vPrefix = true
+	# tagpr rewrites the first version it finds, so keep the one in [package]
+	# above anything else that could match.
+	versionFile = Cargo.toml
+	# tagpr leaves *.lock files alone, so bring mdroll's own entry in
+	# Cargo.lock along. No dependency moves.
+	postVersionCommand = cargo update --workspace
+	# GitHub generates the release notes from the merged pull requests; a
+	# CHANGELOG.md would be a second copy of them.
+	changelog = false
+	# release.yml creates the release as a draft and publishes it once every
+	# archive is attached. With Immutable Releases, a release published by
+	# tagpr could not take them any more.
+	release = false
